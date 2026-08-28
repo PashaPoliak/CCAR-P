@@ -1,0 +1,802 @@
+[
+  {
+    "question": "What must an architect define before selecting any model, pattern, or tool?\n\nTERM",
+    "definition": "The business outcome: the decision or task being automated, the inputs and outputs, the value pillar served, and the measurable success criteria.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the five business value pillars a Claude solution is justified against.\n\nTERM",
+    "definition": "Efficiency, transformation, productivity, cost, and performance (including latency/throughput SLAs).\n\nDEFINITION"
+  },
+  {
+    "question": "A stakeholder's goal is a capability the business cannot deliver at all today. Which value pillar is that, and what does it justify?\n\nTERM",
+    "definition": "Transformation. It justifies capability the cheapest option cannot deliver, so a more capable (and more expensive) configuration can be the correct answer.\n\nDEFINITION"
+  },
+  {
+    "question": "A performance SLA is the binding constraint on a design. How does that change model selection?\n\nTERM",
+    "definition": "Latency becomes a first-class design constraint: the BEST design may trade some accuracy for a faster model or a simpler pattern.\n\nDEFINITION"
+  },
+  {
+    "question": "Two designs hit the same accuracy. One meets a stated 200ms p95 SLA, the other is more accurate but 4x slower. Which is correct and why?\n\nTERM",
+    "definition": "The one meeting the SLA. A stated performance SLA is a business-value target, and a design that misses it fails the requirement regardless of accuracy.\n\nDEFINITION"
+  },
+  {
+    "question": "What are the four stages of an end-to-end Claude architecture?\n\nTERM",
+    "definition": "Input handling, processing (model calls, tools, retrieval), output delivery, and feedback loops for monitoring and improvement.\n\nDEFINITION"
+  },
+  {
+    "question": "Why is an architecture with logging but no feedback loop still incomplete?\n\nTERM",
+    "definition": "Logging records events; a feedback loop closes the path from observed outcomes back into evaluation, prompt refinement, or retraining. Without it the system is static, not improvable.\n\nDEFINITION"
+  },
+  {
+    "question": "What specifically flows through a feedback loop, and where does it go?\n\nTERM",
+    "definition": "Production outputs, human corrections, and quality signals, routed back to evaluation, prompt refinement, or retraining.\n\nDEFINITION"
+  },
+  {
+    "question": "Define the Augmented LLM pattern.\n\nTERM",
+    "definition": "A single Claude call enhanced with retrieval, tools, and memory, where control flow is still owned by the developer. Lowest-complexity pattern and the default when a fixed process suffices.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the core difference between a workflow and an agentic system?\n\nTERM",
+    "definition": "A workflow runs LLM calls and tools through developer-defined, predictable paths. An agentic system lets the model dynamically direct its own steps and tool use.\n\nDEFINITION"
+  },
+  {
+    "question": "State the pattern-selection escalation order from simplest to most complex.\n\nTERM",
+    "definition": "Single prompt, then augmented LLM, then a fixed workflow (chaining, routing, parallelization), then an agent.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the three fixed workflow patterns and what each does.\n\nTERM",
+    "definition": "Chaining passes one call's output into the next; routing classifies input and directs it to a specialized path; parallelization fans work to concurrent calls and aggregates at fan-in.\n\nDEFINITION"
+  },
+  {
+    "question": "Why is routing a workflow and not an agent, even though a model makes a decision in it?\n\nTERM",
+    "definition": "The model fills a slot (classification) but does not choose the overall path. Topology is developer-defined, which keeps it a workflow.\n\nDEFINITION"
+  },
+  {
+    "question": "A team proposes an agent for a task whose steps are fully known in advance. What is the architectural objection?\n\nTERM",
+    "definition": "Added autonomy adds latency, cost, and unpredictability with no offsetting benefit. When the steps are known, a workflow is the correct pattern.\n\nDEFINITION"
+  },
+  {
+    "question": "When is an agent genuinely warranted over a fixed workflow?\n\nTERM",
+    "definition": "When the task is open-ended and its path cannot be scripted in advance, so the sequence of steps must be decided at runtime.\n\nDEFINITION"
+  },
+  {
+    "question": "Describe the orchestrator-worker pattern.\n\nTERM",
+    "definition": "A central orchestrator holds the plan and dispatches subtasks to worker subagents, each operating in an isolated context with its own tools, returning results for the orchestrator to combine.\n\nDEFINITION"
+  },
+  {
+    "question": "In a multi-agent system, do subagents automatically inherit the orchestrator's context?\n\nTERM",
+    "definition": "No. Context must be explicitly passed in the handoff. Unshared context is the default.\n\nDEFINITION"
+  },
+  {
+    "question": "What does multi-agent orchestration strategy actually cover?\n\nTERM",
+    "definition": "How work is split, how context is passed between agents, and how results are combined.\n\nDEFINITION"
+  },
+  {
+    "question": "Define context isolation in a multi-agent design and say whether it is automatic.\n\nTERM",
+    "definition": "Each subagent receives only the context its scoped task requires, limiting token overhead, error blast radius, and information leakage. It is engineered deliberately, not a framework default.\n\nDEFINITION"
+  },
+  {
+    "question": "When is multi-agent orchestration warranted?\n\nTERM",
+    "definition": "When subtasks are genuinely separable and benefit from isolated context.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the two costs multi-agent orchestration adds that a single agent does not pay.\n\nTERM",
+    "definition": "Token cost (context passed to each subagent) and coordination overhead (handoffs, synthesis, added failure surface).\n\nDEFINITION"
+  },
+  {
+    "question": "A multi-agent system produces subagent results that ignore key constraints stated to the orchestrator. Most likely cause?\n\nTERM",
+    "definition": "Context was not explicitly passed in the handoff. Subagents do not inherit orchestrator context by default.\n\nDEFINITION"
+  },
+  {
+    "question": "What is task decomposition at architect depth?\n\nTERM",
+    "definition": "Breaking a complex goal into subtasks sized to be executed reliably and, where appropriate, in parallel.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the right granularity for decomposition?\n\nTERM",
+    "definition": "The coarsest split at which each subtask is reliably executable.\n\nDEFINITION"
+  },
+  {
+    "question": "What does decomposition trade off against?\n\nTERM",
+    "definition": "Granularity (smaller is more controllable) against coordination overhead (too many steps add latency and failure surface).\n\nDEFINITION"
+  },
+  {
+    "question": "When does a single well-structured prompt beat decomposition?\n\nTERM",
+    "definition": "When the task is cohesive and fits comfortably in context. Decomposition would add handoff overhead and points of failure for no gain.\n\nDEFINITION"
+  },
+  {
+    "question": "When does decomposition clearly beat a monolithic prompt?\n\nTERM",
+    "definition": "On multi-part tasks, where it improves reliability and debuggability by isolating each step.\n\nDEFINITION"
+  },
+  {
+    "question": "Rank by complexity: fixed workflow, agent, augmented LLM, single prompt.\n\nTERM",
+    "definition": "Single prompt < augmented LLM < fixed workflow < agent.\n\nDEFINITION"
+  },
+  {
+    "question": "Business-to-solution translation: what four things does the architect identify?\n\nTERM",
+    "definition": "The decision or task to automate, the inputs and outputs, the value pillar served, and the success criteria.\n\nDEFINITION"
+  },
+  {
+    "question": "Which architecture stage is most commonly omitted, and what is the consequence?\n\nTERM",
+    "definition": "The feedback loop. Without it there is no mechanism to capture outcomes and feed evaluation back, so the system cannot improve.\n\nDEFINITION"
+  },
+  {
+    "question": "In orchestrator-worker, where do the tools live?\n\nTERM",
+    "definition": "With the workers. Each worker operates in an isolated context with its own tools; the orchestrator holds the plan and synthesizes.\n\nDEFINITION"
+  },
+  {
+    "question": "Why does the value pillar determine the evaluation design, not just the architecture?\n\nTERM",
+    "definition": "Each pillar implies a different success metric, and the metric is what the eval measures. A cost pillar and a performance pillar produce different eval suites for the same feature.\n\nDEFINITION"
+  },
+  {
+    "question": "A team splits a cohesive summarization task into six chained subagents and reliability drops. Diagnose.\n\nTERM",
+    "definition": "Over-decomposition. Each handoff adds failure surface and latency; the task was cohesive and belonged in a single structured prompt.\n\nDEFINITION"
+  },
+  {
+    "question": "Which architecture stage owns retrieval and tool calls?\n\nTERM",
+    "definition": "Processing. The processing core covers model calls, tools, and retrieval, sitting between input handling and output delivery.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the core model-selection trade-off?\n\nTERM",
+    "definition": "Capability against latency and cost. Larger models handle harder reasoning; smaller or faster models better serve tight latency SLAs and high-volume, well-defined tasks.\n\nDEFINITION"
+  },
+  {
+    "question": "A bounded, well-defined, high-volume task is currently on the largest model. What is the architect's move?\n\nTERM",
+    "definition": "Fit the model to the task: a smaller model can meet the requirement at a fraction of the latency and cost.\n\nDEFINITION"
+  },
+  {
+    "question": "What is Effort Control and where does it live in the request?\n\nTERM",
+    "definition": "An output-configuration setting (max, xhigh, high as default, medium, low) nested at output_config.effort that scales how much reasoning a current model applies.\n\nDEFINITION"
+  },
+  {
+    "question": "What is Adaptive Thinking, and what happens if you send budget_tokens to Opus 4.8 or 4.7?\n\nTERM",
+    "definition": "Adaptive Thinking is the current extended-thinking mode (thinking.type adaptive, no budget_tokens) where the model decides how much to reason. On Opus 4.8 and 4.7 it is the only supported mode; the legacy thinking.type enabled path returns a 400.\n\nDEFINITION"
+  },
+  {
+    "question": "What belongs in the system prompt versus the user turn?\n\nTERM",
+    "definition": "Persistent behavior, role, constraints, and durable guardrails go in the system prompt. Ephemeral per-request context goes in the user turn.\n\nDEFINITION"
+  },
+  {
+    "question": "Prompt-based versus programmatic guardrail: what is the difference?\n\nTERM",
+    "definition": "A prompt-based guardrail asks the model to comply and is probabilistic. A programmatic guardrail enforces the constraint in code (schema validation, permission checks, filters) regardless of model output.\n\nDEFINITION"
+  },
+  {
+    "question": "When is a prompt-only guardrail unacceptable?\n\nTERM",
+    "definition": "When financial, legal, or safety consequences apply. 'The model usually complies' is not acceptable; the constraint requires programmatic enforcement.\n\nDEFINITION"
+  },
+  {
+    "question": "What is a prompt template and what makes it valuable architecturally?\n\nTERM",
+    "definition": "A reusable, parameterized prompt with fixed instruction scaffolding and variable slots. It makes prompts consistent, testable, and cacheable across many invocations.\n\nDEFINITION"
+  },
+  {
+    "question": "Define zero-shot, few-shot, and chain-of-thought prompting.\n\nTERM",
+    "definition": "Zero-shot gives instructions with no examples; few-shot supplies two or more input-output examples demonstrating the pattern; chain-of-thought instructs the model to reason step by step before answering.\n\nDEFINITION"
+  },
+  {
+    "question": "Chain-of-thought versus extended thinking: what is the distinction?\n\nTERM",
+    "definition": "CoT is text in the prompt instructing step-by-step reasoning. Extended thinking is an API feature that produces separate reasoning blocks.\n\nDEFINITION"
+  },
+  {
+    "question": "Are more few-shot examples always better?\n\nTERM",
+    "definition": "No. A handful of representative, diverse examples covering edge cases beats a large set of similar happy-path ones. Quality and coverage outrank count.\n\nDEFINITION"
+  },
+  {
+    "question": "Does Claude automatically forget old turns as a session grows?\n\nTERM",
+    "definition": "No. Context is additive within a session. Pruning, summarization, or windowing must be implemented explicitly or long sessions overflow and degrade.\n\nDEFINITION"
+  },
+  {
+    "question": "List four context window optimization techniques.\n\nTERM",
+    "definition": "Pruning stale turns, summarizing history, retrieving only relevant chunks, and ordering stable content first for caching.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the actual goal of token optimization?\n\nTERM",
+    "definition": "Optimizing the ratio of useful to total tokens, not minimizing tokens.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the three prompt reuse strategies and what each reuses.\n\nTERM",
+    "definition": "Prompt caching reuses computation for an identical prefix; modular prompts reuse authored content; Skills package a reusable capability.\n\nDEFINITION"
+  },
+  {
+    "question": "How many cache_control breakpoints can a request carry, and in what order is the cached prefix assembled?\n\nTERM",
+    "definition": "Up to four breakpoints. The cached prefix follows tools, then system, then messages, up to the marked block.\n\nDEFINITION"
+  },
+  {
+    "question": "Give the prompt caching billing multipliers for read, 5-minute write, and 1-hour write.\n\nTERM",
+    "definition": "Cache read is billed at 0.1x base input; a 5-minute write at 1.25x; a 1-hour write at 2.0x (Anthropic-reported).\n\nDEFINITION"
+  },
+  {
+    "question": "What ordering rule makes prompt caching actually work?\n\nTERM",
+    "definition": "Stable content first (tools, then system), per-request data last, and the prefix must stay byte-identical.\n\nDEFINITION"
+  },
+  {
+    "question": "Modular prompts versus prompt caching: what is the difference?\n\nTERM",
+    "definition": "Modularity is an authoring and maintenance strategy (reuses content). Caching is a runtime cost optimization (reuses computation).\n\nDEFINITION"
+  },
+  {
+    "question": "What is a Skill, and how does it differ from a slash command and a subagent?\n\nTERM",
+    "definition": "A Skill is a packaged, trigger-activated reusable capability (instructions plus optional resources). A slash command is a user-invoked shortcut; a subagent is a delegated autonomous worker.\n\nDEFINITION"
+  },
+  {
+    "question": "What is model mismatch as a diagnosis?\n\nTERM",
+    "definition": "The chosen model is wrong for the task: too small for the required reasoning depth, or unnecessarily large and inflating cost and latency.\n\nDEFINITION"
+  },
+  {
+    "question": "Where should an output contract (required schema, refusal behavior) live, and how should it be enforced?\n\nTERM",
+    "definition": "Declared in the system prompt as durable guardrail text, and enforced programmatically with schema validation, since prompt compliance is probabilistic.\n\nDEFINITION"
+  },
+  {
+    "question": "Why is context window optimization specifically an architecture concern rather than a prompt-tuning detail?\n\nTERM",
+    "definition": "Because it governs cost, latency, and correctness in long-running and high-volume systems, and requires deliberate mechanisms (pruning, summarization, retrieval, cache ordering) designed into the system.\n\nDEFINITION"
+  },
+  {
+    "question": "A team reports prompt caching gives them no savings. The prefix is large and stable. What do you check first?\n\nTERM",
+    "definition": "Whether variable per-request data is placed before the stable content, and whether the cached prefix is byte-identical across calls.\n\nDEFINITION"
+  },
+  {
+    "question": "Which single prompt lever most strongly steers output format and reasoning pattern?\n\nTERM",
+    "definition": "Few-shot examples, provided they are diverse and cover edge cases.\n\nDEFINITION"
+  },
+  {
+    "question": "A latency SLA is missed and accuracy has headroom above target. Name two model-layer levers.\n\nTERM",
+    "definition": "Move to a smaller or faster model, and lower the effort setting (output_config.effort) to reduce reasoning depth.\n\nDEFINITION"
+  },
+  {
+    "question": "What is capability bloat?\n\nTERM",
+    "definition": "Degradation from loading too many tools into an agent's context at once. Thousands of tool definitions can consume hundreds of thousands of tokens before the request is processed, raising cost and confusing tool selection.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the structural fix for capability bloat?\n\nTERM",
+    "definition": "Reduce what is loaded up front through progressive disclosure, rather than tuning around a context already saturated with definitions.\n\nDEFINITION"
+  },
+  {
+    "question": "What is progressive disclosure in tool loading, and what savings does Anthropic report?\n\nTERM",
+    "definition": "Loading tool definitions on demand rather than all at once, for example code-on-filesystem loading where the agent reads tool code only when needed. Anthropic reports this can cut tool-loading tokens by up to 98.7%.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the Tool Search server tool for?\n\nTERM",
+    "definition": "Letting an agent discover relevant tools on demand instead of loading every definition upfront. It is an implementation of progressive disclosure that directly counters capability bloat.\n\nDEFINITION"
+  },
+  {
+    "question": "Authentication versus authorization.\n\nTERM",
+    "definition": "Authentication verifies who a caller is. Authorization determines what that verified caller may do.\n\nDEFINITION"
+  },
+  {
+    "question": "State the principle of least privilege for agents and tools.\n\nTERM",
+    "definition": "Grant only the minimum permissions and scope needed for the task, so a compromise or error has a bounded blast radius.\n\nDEFINITION"
+  },
+  {
+    "question": "What does an authorization gap look like in an agent system?\n\nTERM",
+    "definition": "An authenticated agent can reach resources it should not, because permission scope was never constrained after identity was verified.\n\nDEFINITION"
+  },
+  {
+    "question": "A security review finds an agent authenticates correctly via OAuth but can read every record in the connected system. Classify the defect.\n\nTERM",
+    "definition": "An authorization gap, not an authentication one, remedied by least-privilege scoping.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the accuracy-latency trade-off?\n\nTERM",
+    "definition": "Techniques that raise answer quality (larger models, more reasoning, reranking, more retrieved context) also add latency and cost.\n\nDEFINITION"
+  },
+  {
+    "question": "Under a binding latency SLA, what might the BEST retrieval configuration drop?\n\nTERM",
+    "definition": "A reranking step, or a larger model in favor of a faster one.\n\nDEFINITION"
+  },
+  {
+    "question": "What is a RAG pipeline?\n\nTERM",
+    "definition": "Chunk and index a knowledge base, retrieve the chunks most relevant to a query, and inject them into the prompt so the model answers from grounded context rather than parametric memory.\n\nDEFINITION"
+  },
+  {
+    "question": "Below roughly what corpus size does Anthropic note you can skip retrieval entirely, and what do you do instead?\n\nTERM",
+    "definition": "Roughly 200k tokens (about 500 pages). Place the whole knowledge base in the prompt and rely on prompt caching.\n\nDEFINITION"
+  },
+  {
+    "question": "Fixed-window versus semantic chunking: what does Anthropic report?\n\nTERM",
+    "definition": "Fixed-window is often comparable to semantic chunking, with retrieval quality frequently dominated by embedding quality instead.\n\nDEFINITION"
+  },
+  {
+    "question": "A team is tuning chunk boundaries to fix poor retrieval. What should they check first?\n\nTERM",
+    "definition": "Embedding quality, which frequently dominates retrieval quality and often outweighs the chunking method.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the three indexing strategies and the query type each suits.\n\nTERM",
+    "definition": "Dense vector embeddings for semantic/paraphrase queries; sparse lexical (BM25) for exact identifiers and rare terms; hybrid when both appear.\n\nDEFINITION"
+  },
+  {
+    "question": "What is Contextual Retrieval, and is it an indexing-time or query-time step?\n\nTERM",
+    "definition": "A model generates a 50-100 token chunk-specific context situating each chunk in its document, prepended before both embedding and BM25 indexing. It is an indexing-time step.\n\nDEFINITION"
+  },
+  {
+    "question": "Contextual Embeddings alone reduce retrieval failure by roughly how much, and what reaches ~49%?\n\nTERM",
+    "definition": "Contextual Embeddings alone: about 35% (measured as 1 minus recall@20). Reaching about 49% REQUIRES adding Contextual BM25 on top.\n\nDEFINITION"
+  },
+  {
+    "question": "What full stack does Anthropic's ~67% retrieval-failure reduction require?\n\nTERM",
+    "definition": "Contextual Embeddings plus Contextual BM25 plus reranking, in that layered order.\n\nDEFINITION"
+  },
+  {
+    "question": "What makes generating chunk context economically viable?\n\nTERM",
+    "definition": "Prompt caching: load the document into cache once, then generate context for each chunk against the cached copy. Anthropic reported roughly $1.02 per million document tokens at the time.\n\nDEFINITION"
+  },
+  {
+    "question": "How long should a chunk-specific context be, and why not longer?\n\nTERM",
+    "definition": "About 50 to 100 tokens. Its purpose is to disambiguate the chunk within its document, not to embed the whole document into every chunk.\n\nDEFINITION"
+  },
+  {
+    "question": "What does reranking do?\n\nTERM",
+    "definition": "Reorders a broad candidate set down to the top results by relevance. Anthropic's example retrieves top-150 then reranks to top-20.\n\nDEFINITION"
+  },
+  {
+    "question": "What is dense retrieval good and bad at?\n\nTERM",
+    "definition": "Good at semantic meaning, so paraphrases and conceptually related passages are found without shared keywords. Bad at rare identifiers, codes, and exact terms.\n\nDEFINITION"
+  },
+  {
+    "question": "What is sparse retrieval (BM25) good at?\n\nTERM",
+    "definition": "Exact and weighted term overlap: precise identifiers, codes, and rare terms that embeddings may blur together.\n\nDEFINITION"
+  },
+  {
+    "question": "What is hybrid retrieval, and what does reciprocal rank fusion do in it?\n\nTERM",
+    "definition": "Running dense and sparse retrieval and merging their ranked lists into a single ranking, commonly via reciprocal rank fusion, so each covers the other's blind spots.\n\nDEFINITION"
+  },
+  {
+    "question": "How do you derive a retrieval strategy rather than guess one?\n\nTERM",
+    "definition": "From the data shape and the query pattern: structured/exact-term data and keyword queries favor sparse; unstructured conceptual data and paraphrase queries favor dense; mixed workloads favor hybrid with contextual indexing.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the four retrieval quality metrics and what each isolates.\n\nTERM",
+    "definition": "Precision@k (fraction of top k relevant), Recall@k (fraction of all relevant items in top k), MRR (rank of first relevant hit), NDCG (rank-weighted relevance). They isolate retrieval quality from generation quality.\n\nDEFINITION"
+  },
+  {
+    "question": "A grounded system answers confidently but wrong after a document refresh. Where do you look first?\n\nTERM",
+    "definition": "The index and retrieval layer serving stale or wrong chunks, not the model weights. Retrieval is the dominant failure origin in RAG.\n\nDEFINITION"
+  },
+  {
+    "question": "Which steps in a RAG system are indexing-time and which are query-time?\n\nTERM",
+    "definition": "Indexing-time: chunking, chunk-context generation, embedding, BM25 indexing. Query-time: query embedding, retrieval, reranking.\n\nDEFINITION"
+  },
+  {
+    "question": "What is MCP, and is it Claude-specific?\n\nTERM",
+    "definition": "An open, model-agnostic standard defining a uniform client-server interface connecting models to external tools, resources, and prompts. It is not proprietary to Claude.\n\nDEFINITION"
+  },
+  {
+    "question": "How do you choose among MCP, direct API/CLI, and agent-to-agent?\n\nTERM",
+    "definition": "By the connection need: MCP for a standardized interface reused across servers or clients; direct API/CLI for a specific bounded integration; agent-to-agent when autonomous agents must coordinate directly.\n\nDEFINITION"
+  },
+  {
+    "question": "When is a direct API or CLI call the right-sized choice over building an MCP server?\n\nTERM",
+    "definition": "When there is one consumer and no need for cross-client reuse, so a standardized protocol layer would add overhead without payoff.\n\nDEFINITION"
+  },
+  {
+    "question": "What specifically qualifies as agent-to-agent communication?\n\nTERM",
+    "definition": "Independent autonomous agents exchanging tasks or results and coordinating directly with one another.\n\nDEFINITION"
+  },
+  {
+    "question": "How do the Claude Agent SDK and Claude Code emit telemetry, and is it on by default?\n\nTERM",
+    "definition": "Exclusively through OpenTelemetry (OTLP), exporting to backends like Honeycomb, Datadog, Grafana, or Langfuse. It is off by default and must be enabled.\n\nDEFINITION"
+  },
+  {
+    "question": "Describe the agent trace span hierarchy.\n\nTERM",
+    "definition": "A top-level claude_code.interaction span contains llm_request, tool, and hook spans, with subagent activity nested under the parent tool span. Full traces sit behind a beta flag.\n\nDEFINITION"
+  },
+  {
+    "question": "Why can't you monitor a high-volume agent fleet by reading logs?\n\nTERM",
+    "definition": "Volume, subagents, and tool calls make per-request inspection infeasible. Scale requires OTLP telemetry, span-hierarchy attribution, and aggregate metrics on latency, cost, and error rates.\n\nDEFINITION"
+  },
+  {
+    "question": "Logging versus observability.\n\nTERM",
+    "definition": "Logging records discrete events and payloads. Observability is the capability to understand system behavior from telemetry (traces, spans, metrics) at scale.\n\nDEFINITION"
+  },
+  {
+    "question": "Progressive discovery versus monolithic context: when does each win?\n\nTERM",
+    "definition": "Progressive discovery scales to large capability sets. Monolithic context is simpler for small, fixed toolsets.\n\nDEFINITION"
+  },
+  {
+    "question": "How does an architect justify a configuration decision on the exam's terms?\n\nTERM",
+    "definition": "By tying it to the stated SLA and quality bar, showing the trade that was accepted, rather than asserting the most capable option.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the five eval metric dimensions an architect must set targets across.\n\nTERM",
+    "definition": "Accuracy, latency, cost, safety (harmful or policy-violating output rate), and security (resistance to injection and misuse).\n\nDEFINITION"
+  },
+  {
+    "question": "What makes success criteria SMART at architect level?\n\nTERM",
+    "definition": "Specific, measurable, multi-dimensional numeric thresholds on a held-out set, for example F1 at or above 0.85, 99.5% non-toxic, 95% of responses under 200ms.\n\nDEFINITION"
+  },
+  {
+    "question": "Why must SMART criteria be measured on a held-out set?\n\nTERM",
+    "definition": "A set reserved from any prompt or system tuning measures generalization. Scores on data you tuned against are inflated.\n\nDEFINITION"
+  },
+  {
+    "question": "What are the four parts of every eval item?\n\nTERM",
+    "definition": "An input prompt, the model output, a golden answer, and a score produced by a grader.\n\nDEFINITION"
+  },
+  {
+    "question": "Must a golden answer be a single exact string?\n\nTERM",
+    "definition": "No. For open-ended tasks it is a reference used by a grader that allows valid variation.\n\nDEFINITION"
+  },
+  {
+    "question": "State Anthropic's volume-over-quality eval principle and the reasoning behind it.\n\nTERM",
+    "definition": "A larger set of questions with cheap automated grading beats a smaller set of hand-graded questions. Authoring questions and golden answers is a one-time fixed cost; grading is recurring, paid on every run forever.\n\nDEFINITION"
+  },
+  {
+    "question": "What is a good grading signal?\n\nTERM",
+    "definition": "Cheap, fast, reproducible, and rewarding valid variation and partial credit rather than demanding one exact string.\n\nDEFINITION"
+  },
+  {
+    "question": "Give the grading hierarchy in preference order.\n\nTERM",
+    "definition": "Code-based grading first (string, regex, schema, assertions); model-based grading second (tone, free-form); human grading last, for what neither can handle.\n\nDEFINITION"
+  },
+  {
+    "question": "What is mixed-methodology evaluation?\n\nTERM",
+    "definition": "Combining grading methods within one framework: code-based for structured outputs, model-based for free-form quality, targeted human review for the rest, each applied where it fits.\n\nDEFINITION"
+  },
+  {
+    "question": "How should an eval dataset's distribution be chosen?\n\nTERM",
+    "definition": "To match real production traffic in question types and difficulty, covering typical cases, edge cases, and adversarial inputs.\n\nDEFINITION"
+  },
+  {
+    "question": "Why is code-based grading top of the hierarchy despite handling fewer output types?\n\nTERM",
+    "definition": "It is the fastest and most reliable, and it minimizes the recurring grading cost paid on every eval run across models, prompt versions, and regressions.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the three LLM-as-judge best practices.\n\nTERM",
+    "definition": "Use a different judge model than the one being evaluated, calibrate the judge against human-graded examples, and give the judge an escape hatch to abstain.\n\nDEFINITION"
+  },
+  {
+    "question": "What is self-preference bias and what does it require?\n\nTERM",
+    "definition": "The documented tendency of an LLM judge to rate outputs from itself or its own model family more favorably, independent of quality. It requires using a different judge model.\n\nDEFINITION"
+  },
+  {
+    "question": "What is judge calibration and is it optional?\n\nTERM",
+    "definition": "Validating an LLM judge's scores against human-graded examples so its ratings are known to track human judgment. It is required, not optional polish.\n\nDEFINITION"
+  },
+  {
+    "question": "What is an escape hatch for an LLM judge and why does it matter?\n\nTERM",
+    "definition": "An explicit option to abstain or flag uncertainty (for example 'cannot determine') rather than being forced to score every item. Without it the judge fabricates confident ratings on ambiguous items, corrupting the eval.\n\nDEFINITION"
+  },
+  {
+    "question": "pass@k versus pass^k.\n\nTERM",
+    "definition": "pass@k scores a task solved if at least ONE of k attempts succeeds (lenient, measures reachability, rises as k grows). pass^k requires ALL k attempts to succeed (strict, measures consistency, falls as k grows).\n\nDEFINITION"
+  },
+  {
+    "question": "Exact-match grading: when is it right and when is it a defect?\n\nTERM",
+    "definition": "Right for structured or constrained outputs where one form is correct. A defect on free-form outputs, where a correctly phrased alternate answer is scored wrong.\n\nDEFINITION"
+  },
+  {
+    "question": "What does partial credit grading buy you?\n\nTERM",
+    "definition": "A richer signal on multi-part answers, rather than discarding information by forcing pass or fail.\n\nDEFINITION"
+  },
+  {
+    "question": "What makes a comparison a valid A/B test?\n\nTERM",
+    "definition": "Holding the dataset and metrics fixed across both arms while varying one thing (prompt, model, or configuration).\n\nDEFINITION"
+  },
+  {
+    "question": "What is regression testing in an eval context, and what does it require?\n\nTERM",
+    "definition": "Re-running a FROZEN baseline eval suite after any prompt, model, or pipeline change, to detect degradation in cases that previously passed.\n\nDEFINITION"
+  },
+  {
+    "question": "What is a hallucination and can one fix eliminate it?\n\nTERM",
+    "definition": "Fluent, plausible content that is factually wrong or unsupported by provided context. No single fix eliminates it.\n\nDEFINITION"
+  },
+  {
+    "question": "Outputs degrade after a change. Why is swapping the model the wrong first move?\n\nTERM",
+    "definition": "Many failures are prompt or context defects. Changing the model without isolating the cause wastes cost and may not fix the issue.\n\nDEFINITION"
+  },
+  {
+    "question": "How do you distinguish a retrieval-origin from a model-origin failure?\n\nTERM",
+    "definition": "Retrieval-origin: the index or retrieval layer surfaced bad or stale context. Model-origin: reasoning failed over correct context. Inspect what was actually retrieved first.\n\nDEFINITION"
+  },
+  {
+    "question": "A RAG system starts answering confidently but wrong. Rank your diagnostic order.\n\nTERM",
+    "definition": "Retrieval and index first (dominant failure origin), then prompt and context construction, then the model itself.\n\nDEFINITION"
+  },
+  {
+    "question": "Name five latency optimization levers.\n\nTERM",
+    "definition": "Model selection, streaming, parallelizing independent steps, prompt caching, and trimming unnecessary reasoning.\n\nDEFINITION"
+  },
+  {
+    "question": "What discount does the Batch API offer and where is it wrong to use?\n\nTERM",
+    "definition": "Roughly 50% cost reduction for asynchronous, non-latency-sensitive workloads. Wrong for interactive, real-time user-facing requests.\n\nDEFINITION"
+  },
+  {
+    "question": "In the cost-performance trade-off, which model is the correct choice?\n\nTERM",
+    "definition": "The smallest model that meets the SMART criteria.\n\nDEFINITION"
+  },
+  {
+    "question": "Which cost lever makes contextual retrieval indexing economical, and what is its ordering requirement?\n\nTERM",
+    "definition": "Prompt caching a stable prefix. It only helps when the reused prefix comes first and stays byte-identical.\n\nDEFINITION"
+  },
+  {
+    "question": "Why is pre-deployment eval insufficient?\n\nTERM",
+    "definition": "Offline evals do not catch traffic drift or live regressions. Production monitoring against SLOs is a distinct, ongoing requirement.\n\nDEFINITION"
+  },
+  {
+    "question": "What does production monitoring measure a deployed system against?\n\nTERM",
+    "definition": "Accuracy, latency, cost, and safety signals against SLOs, using logging and observability tooling, continuously.\n\nDEFINITION"
+  },
+  {
+    "question": "What is a silent failure and why does retry logic never catch it?\n\nTERM",
+    "definition": "An output that appears successful but is incorrect, incomplete, or corrupted, emitted with no error signal. It produces no error code, so error-code retry logic never fires.\n\nDEFINITION"
+  },
+  {
+    "question": "An accuracy improvement raises p95 latency past the SLA. Is it acceptable?\n\nTERM",
+    "definition": "No. Architect-level evaluation requires targets across all five dimensions; a gain that breaches the latency budget is not an improvement.\n\nDEFINITION"
+  },
+  {
+    "question": "Define a guardrail and name the two implementation forms.\n\nTERM",
+    "definition": "A safety control constraining model behavior, implemented in the prompt (probabilistic) or programmatically in code (schema validation, filters, policy engines, permission checks).\n\nDEFINITION"
+  },
+  {
+    "question": "Why can a programmatic guardrail not be overridden by model output?\n\nTERM",
+    "definition": "It is enforced in code outside the model's control, so it holds regardless of what the model emits.\n\nDEFINITION"
+  },
+  {
+    "question": "Explain why guardrails reduce but do not bound risk.\n\nTERM",
+    "definition": "A guardrail lowers the per-attempt probability of harmful output, but does not cap cumulative risk under repeated use: a low per-call failure rate still produces failures across enough calls.\n\nDEFINITION"
+  },
+  {
+    "question": "Since guardrails do not bound risk, what must additionally gate high-risk uses?\n\nTERM",
+    "definition": "Mandatory human-in-the-loop review plus AI disclosure, with safeguards escalating as model capability increases.\n\nDEFINITION"
+  },
+  {
+    "question": "Which use-case domains are treated as high-risk requiring gating?\n\nTERM",
+    "definition": "Legal, financial, employment, and healthcare.\n\nDEFINITION"
+  },
+  {
+    "question": "What is layered guardrail design?\n\nTERM",
+    "definition": "Placing controls at multiple points (input validation, prompt-level constraints, programmatic output checks, human review) so no single control carries the whole risk.\n\nDEFINITION"
+  },
+  {
+    "question": "List the main LLM system failure modes.\n\nTERM",
+    "definition": "Hallucination, silent failure, tool and reasoning errors, prompt injection, and drift.\n\nDEFINITION"
+  },
+  {
+    "question": "Why is silent failure the dangerous class?\n\nTERM",
+    "definition": "It produces plausible but wrong output with no error signal, so error-code retry logic cannot catch it. It needs validation and output-integrity checks.\n\nDEFINITION"
+  },
+  {
+    "question": "What is prompt injection and what layer defends against it?\n\nTERM",
+    "definition": "Adversarial input that overrides intended instructions. Defense is programmatic (input validation, privilege limits, output checks), not prompt-only, since a prompt instruction can itself be overridden.\n\nDEFINITION"
+  },
+  {
+    "question": "What is an agentic or compounding failure?\n\nTERM",
+    "definition": "An error early in an agent loop that propagates and amplifies through subsequent steps, so a small mistake produces a large wrong outcome.\n\nDEFINITION"
+  },
+  {
+    "question": "What is drift and why does it require monitoring rather than testing?\n\nTERM",
+    "definition": "Gradual divergence between production behavior and the conditions the system was evaluated under. Offline tests are a snapshot; only continuous monitoring detects it.\n\nDEFINITION"
+  },
+  {
+    "question": "Why does knowing the model's limits matter architecturally, not just operationally?\n\nTERM",
+    "definition": "Limits determine where controls, human review, and fallbacks must be placed. Identifying failure modes drives the placement of controls.\n\nDEFINITION"
+  },
+  {
+    "question": "What is human-in-the-loop validation?\n\nTERM",
+    "definition": "Human review at defined checkpoints (typically high-stakes or irreversible decisions) to approve, correct, or reject model actions before they take effect.\n\nDEFINITION"
+  },
+  {
+    "question": "Where does HITL value concentrate, and what is the actual design task?\n\nTERM",
+    "definition": "At high-stakes, irreversible decision points. The design task is choosing WHICH steps warrant human review.\n\nDEFINITION"
+  },
+  {
+    "question": "Is AI disclosure a substitute for human review?\n\nTERM",
+    "definition": "No. For high-risk uses it is applied together WITH human-in-the-loop review.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the Responsible Scaling Policy / AI Safety Levels framework?\n\nTERM",
+    "definition": "Anthropic's framework of escalating safeguards keyed to model capability thresholds: more capable systems trigger stronger required controls.\n\nDEFINITION"
+  },
+  {
+    "question": "What does GDPR govern?\n\nTERM",
+    "definition": "Processing of personal data of individuals in the EU.\n\nDEFINITION"
+  },
+  {
+    "question": "What does HIPAA govern?\n\nTERM",
+    "definition": "Protected health information (PHI) held by US covered entities and their business associates.\n\nDEFINITION"
+  },
+  {
+    "question": "What does FedRAMP govern?\n\nTERM",
+    "definition": "Standardized security assessment and authorization for cloud services used by US federal agencies.\n\nDEFINITION"
+  },
+  {
+    "question": "Data controller versus data processor under GDPR.\n\nTERM",
+    "definition": "The controller determines the purposes AND means of processing (the why and how). The processor acts only on the controller's documented instructions and can never set the purpose.\n\nDEFINITION"
+  },
+  {
+    "question": "A vendor with a signed DPA labeling it a processor begins deciding why the data is used. What is its status?\n\nTERM",
+    "definition": "A controller. Controller versus processor is a FUNCTIONAL test of who actually determines purposes and means; exceeding instructions flips a processor into a controller.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the exactly three HIPAA covered entity types and the qualifier that attaches to only one.\n\nTERM",
+    "definition": "Health care provider, health plan, health care clearinghouse. The electronic-transaction qualifier attaches only to providers: a provider is covered only if it transmits health information electronically in an HHS-standard transaction.\n\nDEFINITION"
+  },
+  {
+    "question": "What is a BAA and does a vendor's 'HIPAA-compliant' badge substitute for one?\n\nTERM",
+    "definition": "A written contract mandated under HIPAA (45 CFR 164.504(e)) between a covered entity and a vendor handling PHI, specifying permitted uses, required safeguards including the Security Rule for ePHI, and breach reporting. No badge substitutes for a signed BAA.\n\nDEFINITION"
+  },
+  {
+    "question": "Since the 2013 Omnibus Rule, who is directly regulated by HIPAA?\n\nTERM",
+    "definition": "Business associates and their subcontractors that touch PHI are directly liable, and a BAA is required at each link down the chain, not only at the covered entity.\n\nDEFINITION"
+  },
+  {
+    "question": "What is regulatory cross-attribution and how do distractors use it?\n\nTERM",
+    "definition": "Applying one framework's concepts to another. Distractors deliberately mix frameworks, for example citing a BAA for GDPR or a data controller under HIPAA.\n\nDEFINITION"
+  },
+  {
+    "question": "Bias versus fairness.\n\nTERM",
+    "definition": "Bias is the measurable, systematic skew in outputs across groups. Fairness is the normative goal of equitable outcomes, operationalized through a chosen fairness definition.\n\nDEFINITION"
+  },
+  {
+    "question": "Is there one universal fairness metric?\n\nTERM",
+    "definition": "No. There are multiple, sometimes mutually exclusive fairness definitions, and the architect must select the one appropriate to the context.\n\nDEFINITION"
+  },
+  {
+    "question": "What does transparency mean in practice for an AI system?\n\nTERM",
+    "definition": "Disclosing that AI is used, communicating decision factors and limitations, and enabling scrutiny of decisions.\n\nDEFINITION"
+  },
+  {
+    "question": "What does requirements discovery establish, and what does it deliberately not decide?\n\nTERM",
+    "definition": "It establishes WHAT the system must do and its constraints, stakeholders, and success criteria. It does not decide HOW: models, patterns, and tools belong to design.\n\nDEFINITION"
+  },
+  {
+    "question": "What is structured discovery?\n\nTERM",
+    "definition": "A deliberate, repeatable approach that systematically elicits business goals, user needs, constraints, and measurable success criteria, rather than ad hoc conversation.\n\nDEFINITION"
+  },
+  {
+    "question": "Functional versus non-functional requirements, and where do the non-functional ones end up?\n\nTERM",
+    "definition": "Functional: what the system must do. Non-functional: how well (latency, availability, cost, security, compliance). Non-functional requirements often become the SLOs and SLA terms.\n\nDEFINITION"
+  },
+  {
+    "question": "What are acceptance criteria and when are they agreed?\n\nTERM",
+    "definition": "Measurable conditions agreed during discovery that a solution must satisfy to be accepted. They convert expectations into testable targets and often seed the eval metrics and SLOs.\n\nDEFINITION"
+  },
+  {
+    "question": "How should architectural trade-offs be framed for non-technical stakeholders?\n\nTERM",
+    "definition": "In terms of business impact, cost, risk, and outcome rather than implementation detail.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the goal of communicating a trade-off, and what does presenting only the recommendation cost you?\n\nTERM",
+    "definition": "An informed decision. Presenting only the recommendation, stripped of the accepted downside, denies genuine informed consent to the trade-off.\n\nDEFINITION"
+  },
+  {
+    "question": "What is ATAM used for?\n\nTERM",
+    "definition": "Evaluating an architecture against quality attributes, surfacing the trade-offs and risks a design accepts across competing attributes.\n\nDEFINITION"
+  },
+  {
+    "question": "What is a stakeholder feedback loop?\n\nTERM",
+    "definition": "A recurring channel carrying stakeholder input back into the solution: gathering reactions, validating assumptions, and correcting course across the lifecycle.\n\nDEFINITION"
+  },
+  {
+    "question": "What is expectation alignment, and how is it NOT achieved?\n\nTERM",
+    "definition": "Keeping stakeholder expectations matched to what the system can actually deliver, with capabilities, limitations, and reliability targets explicit. It is not achieved by over-promising to win buy-in.\n\nDEFINITION"
+  },
+  {
+    "question": "Define SLI.\n\nTERM",
+    "definition": "The measured metric itself: a quantitative signal of service behavior such as request latency, error rate, or availability. It carries no target and no promise.\n\nDEFINITION"
+  },
+  {
+    "question": "Define SLO.\n\nTERM",
+    "definition": "An internal target set on an SLI. It is the team's own reliability goal and carries no external penalty when missed.\n\nDEFINITION"
+  },
+  {
+    "question": "Define SLA.\n\nTERM",
+    "definition": "A contract with a customer promising a service level and specifying consequences (credits, refunds, penalties) if it is not met.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the single reliable test separating an SLO from an SLA?\n\nTERM",
+    "definition": "What happens if it is missed. No external contractual consequence means SLO. A penalty means SLA.\n\nDEFINITION"
+  },
+  {
+    "question": "A reliability number appears in a customer contract with no consequence for missing it. SLO or SLA?\n\nTERM",
+    "definition": "Functionally a published SLO. The consequence clause is the defining element of an SLA.\n\nDEFINITION"
+  },
+  {
+    "question": "What is an error budget and what is it derived from?\n\nTERM",
+    "definition": "The allowable unreliability an SLO permits: if the objective is a given success percentage, the remaining fraction is the budget for failures over the period. It derives from the SLO.\n\nDEFINITION"
+  },
+  {
+    "question": "Why should the internal SLO be stricter than the external SLA?\n\nTERM",
+    "definition": "So the team detects and reacts to degradation while there is still margin before a contractual breach. The gap is the early warning.\n\nDEFINITION"
+  },
+  {
+    "question": "What are the five sections of an ADR?\n\nTERM",
+    "definition": "Title, Status, Context, Decision, and Consequences.\n\nDEFINITION"
+  },
+  {
+    "question": "What must the ADR Consequences section contain?\n\nTERM",
+    "definition": "ALL consequences, both positive and negative, so future readers understand the trade-offs that were accepted.\n\nDEFINITION"
+  },
+  {
+    "question": "How do you supersede an existing ADR?\n\nTERM",
+    "definition": "Add a new ADR capturing the replacement decision and update the old one's Status to superseded. Records are not deleted.\n\nDEFINITION"
+  },
+  {
+    "question": "Which decisions warrant an ADR?\n\nTERM",
+    "definition": "Architecturally significant ones: those that materially affect structure, cross-cutting qualities, dependencies, or interfaces, and would be costly to reverse.\n\nDEFINITION"
+  },
+  {
+    "question": "ADR versus implementation guidance: what does each do, and does a handoff need both?\n\nTERM",
+    "definition": "ADRs record WHY decisions were made. Implementation guidance tells a team HOW to act on them: interfaces, configuration, constraints. A handoff needs both.\n\nDEFINITION"
+  },
+  {
+    "question": "What is architecture documentation and why is it not a formality?\n\nTERM",
+    "definition": "The design-phase output describing structure, components, interfaces, and reasoning behind key choices. Undocumented architecture makes handoff, monitoring, and iteration unreliable because the operating team cannot change it safely.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the lifecycle phases in order.\n\nTERM",
+    "definition": "Discovery, design, handoff, monitoring, iteration (and eventually deprecation).\n\nDEFINITION"
+  },
+  {
+    "question": "What must accompany a handoff for it to actually have occurred?\n\nTERM",
+    "definition": "Documentation, implementation guidance, the decision record, and success criteria. Without them the receiving team cannot operate or safely change the system.\n\nDEFINITION"
+  },
+  {
+    "question": "What drives iteration?\n\nTERM",
+    "definition": "Observed evidence from monitoring and stakeholder feedback.\n\nDEFINITION"
+  },
+  {
+    "question": "What does monitoring as a lifecycle phase require that deployment alone does not?\n\nTERM",
+    "definition": "Instrumented SLIs backing the SLOs and SLAs. Without them, compliance cannot be known, only assumed.\n\nDEFINITION"
+  },
+  {
+    "question": "What does responsible deprecation require?\n\nTERM",
+    "definition": "A managed, communicated transition: stakeholders notified and a migration path defined.\n\nDEFINITION"
+  },
+  {
+    "question": "A stakeholder opens discovery by naming the model and RAG strategy they want. How does the architect respond?\n\nTERM",
+    "definition": "Redirect to problem, constraints, and success criteria. Solution decisions are design-phase outputs; deciding them before requirements are understood risks solving the wrong problem.\n\nDEFINITION"
+  },
+  {
+    "question": "How is Claude Code configured for a team rather than an individual?\n\nTERM",
+    "definition": "By committing shared settings and context (project settings files, memory, tool and MCP configuration) into the repository, so every developer inherits the same environment.\n\nDEFINITION"
+  },
+  {
+    "question": "What is CLAUDE.md and why is it checked into the repo?\n\nTERM",
+    "definition": "A file carrying persistent project context and conventions into every Claude Code session, so guidance applies automatically. Committing it enables the whole team consistently.\n\nDEFINITION"
+  },
+  {
+    "question": "Name the settings.json scope hierarchy and where team-wide policy belongs.\n\nTERM",
+    "definition": "User level at the home directory, project level committed in the repository, and a local override file for personal uncommitted settings. Team-wide policy belongs in the committed project settings.\n\nDEFINITION"
+  },
+  {
+    "question": "What are hooks and what makes them different from prompt-based guidance?\n\nTERM",
+    "definition": "Configurable callbacks on lifecycle events (PreToolUse, PostToolUse, Notification, Stop, SessionStart) configured in settings files. They are deterministic, developer-controlled guardrails, not model behavior.\n\nDEFINITION"
+  },
+  {
+    "question": "Name all four PreToolUse permissionDecision values.\n\nTERM",
+    "definition": "allow, deny, ask, and defer.\n\nDEFINITION"
+  },
+  {
+    "question": "Why can a PostToolUse hook not block a dangerous command?\n\nTERM",
+    "definition": "PostToolUse fires after the tool call completes. PreToolUse governs whether an action is allowed to happen; by PostToolUse the tool has already executed.\n\nDEFINITION"
+  },
+  {
+    "question": "Where should a team's MCP server connections be declared?\n\nTERM",
+    "definition": "In committed project configuration, so every developer gets the same tool and data connections.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the Explore-Plan-Execute loop?\n\nTERM",
+    "definition": "Explore the relevant code and context first, form a plan, then execute against it, rather than editing immediately on the first prompt.\n\nDEFINITION"
+  },
+  {
+    "question": "What makes developer workflow enablement a team problem rather than a personal-productivity one?\n\nTERM",
+    "definition": "Gains must be consistent and reproducible via shared configuration and conventions. A win living only in one developer's local setup does not enable the team.\n\nDEFINITION"
+  },
+  {
+    "question": "Name concrete everyday tasks where AI-assisted tooling is embedded for enablement.\n\nTERM",
+    "definition": "Code review, refactoring, test generation, and incident triage.\n\nDEFINITION"
+  },
+  {
+    "question": "What does AI-assisted debugging cover, and who stays accountable?\n\nTERM",
+    "definition": "Reproducing failures, reading logs and traces, forming hypotheses, and proposing fixes. The developer validates the result before it is applied.\n\nDEFINITION"
+  },
+  {
+    "question": "A Claude system returns confident but wrong answers after a data refresh. Where does operational debugging start?\n\nTERM",
+    "definition": "By inspecting what context was actually retrieved: the retrieval or indexing layer, not the model weights.\n\nDEFINITION"
+  },
+  {
+    "question": "How do you use the span hierarchy during operational triage?\n\nTERM",
+    "definition": "Read the nested trace (interaction span parenting model-request, tool, and hook spans, with subagent activity under the parent tool span) to attribute latency or failure to the right layer.\n\nDEFINITION"
+  },
+  {
+    "question": "What is the operating rule on applying an AI-proposed fix to production?\n\nTERM",
+    "definition": "The developer remains accountable for verifying AI-generated diagnoses, code, or fixes before they are committed or deployed. Speed from AI assistance does not remove the review gate.\n\nDEFINITION"
+  }
+]
